@@ -1,0 +1,6 @@
+venv
+.git
+.review
+__pycache__
+**/__pycache__
+*.pyc
