@@ -164,3 +164,24 @@ main { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: 
 }
 /* A 320 px viewport also needs room for a desktop scrollbar during previews. */
 body { min-width: 0; }
+
+/* Transfer workspace */
+.page-heading h1 { font-size: clamp(26px, 3.7vw, 44px); letter-spacing: -.045em; }
+.page-subtitle { font-size: 14px; line-height: 1.55; max-width: 55ch; }
+.discovery-empty strong, .recent-empty strong { font-size: 13px; line-height: 1.35; }
+.discovery-empty small, .recent-empty small, .privacy-note p { font-size: 12px; line-height: 1.45; }
+.discovery-footer, .transfer-time, .transfer-status { font-size: 11px; }
+.transfer-info { min-width: 0; }
+.transfer-info strong { overflow: hidden; text-overflow: ellipsis; }
+.send-panel-heading h2, .section-heading h2 { letter-spacing: -.022em; }
+.dropzone { border-style: dashed; }
+.dropzone:focus-within { outline: 2px solid currentColor; outline-offset: 4px; }
+@media (max-width: 620px) {
+  .sidebar nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .nav-item { width: 100%; height: auto; min-height: 48px; font-size: 11px; padding: 5px; }
+  .toolbar-start > span, .connection-status { font-size: 12px; }
+  .discovery-empty { align-items: flex-start; }
+  .page-heading { flex-wrap: wrap; }
+  .page-heading > .button { width: auto; height: auto; min-height: 44px; font-size: 13px; padding-inline: 12px; }
+  .dialog-close { min-width: 44px; min-height: 44px; }
+}
