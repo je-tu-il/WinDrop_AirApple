@@ -27,7 +27,7 @@ MAX_STORAGE = 500 * 1024 * 1024
 PRESENCE_TTL = 45
 TRANSFER_TTL = 3600
 STATIC_FILES = {"/": "index.html", "/index.html": "index.html", "/app.css": "app.css",
-                "/app.js": "app.js", "/icon.svg": "icon.svg"}
+                "/app.js": "app.js", "/icon.svg": "icon.svg", "/app-icon.png": "app-icon.png"}
 
 
 @lru_cache(maxsize=128)

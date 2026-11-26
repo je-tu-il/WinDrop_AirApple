@@ -185,3 +185,19 @@ body { min-width: 0; }
   .page-heading > .button { width: auto; height: auto; min-height: 44px; font-size: 13px; padding-inline: 12px; }
   .dialog-close { min-width: 44px; min-height: 44px; }
 }
+
+@media screen {
+  :root { --interface-accent: #2e69ab; --interface-edge: color-mix(in srgb, var(--interface-accent) 58%, currentColor 42%); }
+  :where(h1, h2, h3) { text-wrap: balance; }
+  :where(button, input, select, textarea, a):focus-visible { outline: 2px solid var(--interface-edge); outline-offset: 3px; }
+  :where(.toolbar) { box-shadow: inset 0 2px 0 var(--interface-edge); }
+  :where(.toolbar) :where(h1), h1:where(.toolbar) { letter-spacing: -.035em; line-height: 1.12; }
+  :where(.page-heading) { border-color: color-mix(in srgb, var(--interface-accent) 45%, transparent); }
+  :where(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--interface-accent); }
+  ::selection { background: var(--interface-accent); color: white; }
+}
+
+@media screen {
+  .page-heading h1 { text-wrap: balance; }
+  .toolbar :is(button, a):focus-visible { outline-color: #4e91d1; }
+}
