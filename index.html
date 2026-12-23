@@ -3,85 +3,334 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4f5f8">
-  <meta name="description" content="Partagez simplement vos fichiers entre vos appareils sur le même réseau local.">
-  <title>WinDrop — Le partage, naturellement.</title>
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Partagez instantanément vos fichiers entre vos appareils, à proximité ou sur un autre réseau.">
+  <title>WinDrop</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/app-icon.png">
+  <link rel="apple-touch-icon" href="/app-icon.png">
   <link rel="stylesheet" href="/app.css">
   <script src="/app.js" defer></script>
-<link rel="icon" type="image/png" href="/app-icon.png">
 </head>
 <body>
-  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-airdrop" viewBox="0 0 24 24"><path d="m12 15-4 6h8l-4-6Z"/><path d="M8 14.5a5 5 0 1 1 8 0M5.2 17a9 9 0 1 1 13.6 0"/><circle cx="12" cy="11" r="1"/></symbol>
-    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.8 7.4M3 4v6h6M12 7v5l3 2"/></symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
-    <symbol id="i-computer" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 20h20l-2-4H4l-2 4Z"/></symbol>
-    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 19h2"/></symbol>
-    <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M11 19h2"/></symbol>
-    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="20" r=".8"/></symbol>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-airdrop" viewBox="0 0 24 24"><path d="M8.6 15.2a5 5 0 1 1 6.8 0M6 17.8a8.6 8.6 0 1 1 12 0"/><circle cx="12" cy="11.6" r="1.1" fill="currentColor" stroke="none"/><path d="m12 14.6-2.6 5.4h5.2z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></symbol>
+    <symbol id="i-computer" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11" rx="1.8"/><path d="M1.8 19.5h20.4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 5h3"/></symbol>
+    <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.4"/><path d="M11 18.6h2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
-    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 8 3v7c0 5-8 10-8 10S4 17 4 12V5l8-3Z"/><path d="m8 11 3 3 5-5"/></symbol>
-    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 2-2.5 2-2.5 4M12 17h.01"/></symbol>
-    <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
-    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 6-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 2 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 1) scale(.92)"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M18.5 14h2"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2.8H7a2 2 0 0 0-2 2v14.4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.8z"/><path d="M14 2.8v5h5"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.4"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m21 15-4.6-4.6L7 20"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2.4"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4.5" rx="1.2"/><path d="M5 8.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5M10 12.5h4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></symbol>
+    <symbol id="i-xmark" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="12.5" rx="2.2"/><path d="M16 8V5.5A2 2 0 0 0 14 3.5H5.5a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2H8"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.6c0 1.7-2.5 2.2-2.5 3.9M12 17.2h.01"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="m7 7.5 10 9-5 4.5V3l5 4.5-10 9"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.4a9.5 9.5 0 0 1 13 0M8.7 15.8a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19.2" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
   </svg>
-  <div class="app-window" id="appWindow">
-    <aside class="sidebar" aria-label="Navigation principale">
-      <div class="window-lights" aria-hidden="true"><span></span><span></span><span></span></div>
-      <a class="brand" href="/" aria-label="WinDrop, accueil"><span class="brand-icon"><svg><use href="#i-airdrop"/></svg></span><span>WinDrop<span class="brand-caption">LE PARTAGE, NATURELLEMENT.</span></span></a>
-      <p class="nav-label">ESPACE DE PARTAGE</p>
-      <nav>
-        <button class="nav-item active" data-view="nearby" aria-current="page"><svg><use href="#i-airdrop"/></svg><span>À proximité</span><span class="nav-dot" id="nearbyDot" hidden></span></button>
-        <button class="nav-item" data-view="history"><svg><use href="#i-history"/></svg><span>Transferts</span><span class="count-badge" id="transferBadge" hidden>0</span></button>
-        <button class="nav-item" data-view="settings"><svg><use href="#i-settings"/></svg><span>Réglages</span></button>
-      </nav>
-      <div class="sidebar-note"><span class="note-icon"><svg><use href="#i-link"/></svg></span><strong>Vos appareils, réunis.</strong><p>Un même Wi-Fi.<br>Et le tour est joué.</p><button class="text-button" data-action="pair">Connecter un appareil <span aria-hidden="true">↗</span></button></div>
-      <button class="local-profile" data-view="settings" aria-label="Modifier le nom de cet appareil"><span class="profile-icon"><svg><use href="#i-computer"/></svg></span><span><strong id="profileName">Mon ordinateur</strong><small><span class="status-dot"></span>Cet appareil</small></span><span class="profile-more" aria-hidden="true">···</span></button>
+
+  <div class="app" id="app">
+    <aside class="sidebar" aria-label="Navigation">
+      <div class="sidebar-scroll">
+        <p class="sidebar-heading">WinDrop</p>
+        <nav aria-label="Sections">
+          <button type="button" class="nav-item active" data-view="airdrop" aria-current="page">
+            <span class="nav-icon"><svg aria-hidden="true"><use href="#i-airdrop"/></svg></span>
+            <span class="nav-label">AirDrop</span>
+          </button>
+          <button type="button" class="nav-item" data-view="transfers">
+            <span class="nav-icon"><svg aria-hidden="true"><use href="#i-clock"/></svg></span>
+            <span class="nav-label">Transferts</span>
+            <span class="nav-badge" id="transferBadge" hidden>0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="settings">
+            <span class="nav-icon"><svg aria-hidden="true"><use href="#i-gear"/></svg></span>
+            <span class="nav-label">Réglages</span>
+          </button>
+        </nav>
+        <p class="sidebar-heading">Appareils</p>
+        <ul class="sidebar-devices" id="sidebarDevices"></ul>
+        <button type="button" class="sidebar-add" data-action="pair">
+          <span class="nav-icon"><svg aria-hidden="true"><use href="#i-plus"/></svg></span>
+          <span>Ajouter un appareil</span>
+        </button>
+      </div>
+      <button type="button" class="sidebar-me" data-view="settings" aria-label="Réglages de cet appareil">
+        <span class="mini-avatar" id="meAvatar"><svg aria-hidden="true"><use href="#i-computer"/></svg></span>
+        <span class="sidebar-me-text"><strong id="meName">Cet appareil</strong><small id="meStatus">Connexion…</small></span>
+      </button>
     </aside>
-    <div class="window-body">
-      <header class="toolbar"><div class="toolbar-start"><button class="icon-button sidebar-toggle" id="sidebarToggle" aria-label="Afficher ou masquer la navigation" aria-expanded="true"><svg><use href="#i-sidebar"/></svg></button><span id="toolbarTitle">À proximité</span></div><div class="toolbar-end"><span class="connection-status" id="connectionStatus" role="status"><span class="status-dot"></span><span>Connexion…</span></span><span class="toolbar-divider"></span><button class="icon-button" data-action="help" aria-label="Aide au partage"><svg><use href="#i-help"/></svg></button></div></header>
-      <main id="mainContent">
-        <section class="view" id="view-nearby" aria-labelledby="nearbyTitle">
-          <div class="page-heading"><div><p class="eyebrow">MOINS DE DISTANCE. PLUS DE LIENS.</p><h1 id="nearbyTitle">À portée de partage.</h1><p class="page-subtitle">Vos fichiers passent. Vous restez dans l’instant.</p></div><button class="button secondary compact" data-action="pair"><svg><use href="#i-plus"/></svg>Connecter un appareil</button></div>
-          <div class="sharing-workspace">
-            <div class="discovery-panel">
-              <div class="panel-caption"><span><span class="status-dot pulse-dot"></span><span id="discoveryStatus">Prêt à vous connecter</span></span><span class="mini-label">RÉSEAU LOCAL</span></div>
-              <div class="radar" id="radar" aria-hidden="true"><div class="radar-ring ring-1"></div><div class="radar-ring ring-2"></div><div class="radar-ring ring-3"></div><div class="radar-ring ring-4"></div><div class="radar-wave wave-1"></div><div class="radar-wave wave-2"></div><div class="radar-core"><svg><use href="#i-airdrop"/></svg></div><span class="radar-spark spark-1"></span><span class="radar-spark spark-2"></span><span class="radar-spark spark-3"></span></div>
-              <div class="discovery-copy"><h2 id="radarTitle">Le lien commence ici.</h2><p id="radarSubtitle">Connectez un appareil, puis laissez vos fichiers voyager.</p></div>
-              <div class="devices-list" id="devicesList" aria-label="Choisir un destinataire"></div>
-              <div class="discovery-empty" id="discoveryEmpty"><span class="empty-device-icon"><svg><use href="#i-computer"/></svg><svg><use href="#i-phone"/></svg></span><span><strong>Votre prochain appareil vous attend</strong><small>iPhone, iPad, Mac ou PC, sur le même réseau.</small></span><button class="icon-button" data-action="pair" aria-label="Connecter votre premier appareil"><svg><use href="#i-plus"/></svg></button></div>
-              <div class="discovery-footer"><svg><use href="#i-wifi"/></svg><span>Gardez WinDrop ouvert sur les deux appareils.</span></div>
-            </div>
-            <div class="send-panel" id="sendPanel">
-              <div class="send-panel-heading"><span class="step-icon"><svg><use href="#i-arrow"/></svg></span><div><h2>Un fichier à partager ?</h2><p>Commencez par le déposer ici.</p></div></div>
-              <div class="segmented-control" role="tablist" aria-label="Sens du partage"><button role="tab" id="tab-send" aria-selected="true" aria-controls="sendContent" tabindex="0" data-mode="send">Envoyer</button><button role="tab" id="tab-receive" aria-selected="false" aria-controls="receiveContent" tabindex="-1" data-mode="receive">Recevoir <span id="inboxBadge" hidden>0</span></button><span class="segment-indicator" aria-hidden="true"></span></div>
-              <div id="sendContent" role="tabpanel" aria-labelledby="tab-send">
-                <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choisir des fichiers ou les déposer ici"><div class="file-illustration" aria-hidden="true"><span class="paper paper-back"></span><span class="paper paper-front"><svg><use href="#i-file"/></svg></span><span class="paper-plus">+</span></div><strong>Glissez. Déposez. Partagez.</strong><p>Photos, documents et petits trésors.</p><span class="button primary" aria-hidden="true"><svg><use href="#i-plus"/></svg>Choisir des fichiers</span><small>Jusqu’à 100 Mo par fichier</small></div>
-                <input type="file" id="fileInput" multiple hidden>
-                <div class="selection" id="selection" hidden><div class="selection-heading"><strong id="selectionTitle">Votre sélection</strong><button class="text-button" id="addMore">Ajouter</button></div><ul class="file-list" id="fileList"></ul><div class="recipient-summary"><span>Destinataire</span><strong id="recipientName">Choisissez un appareil</strong></div><button class="button primary send-button" id="sendButton" disabled><span>Envoyer</span><svg><use href="#i-arrow"/></svg></button><button class="text-button clear-selection" id="clearSelection">Vider la sélection</button></div>
-                <div class="upload-status" id="uploadStatus" role="status" hidden><div class="upload-label"><strong id="uploadLabel">Envoi en cours…</strong><span id="uploadPercent">0 %</span></div><progress id="uploadProgress" value="0" max="100" aria-label="Progression de l’envoi"></progress><small id="uploadDetail"></small></div>
-              </div>
-              <div id="receiveContent" role="tabpanel" aria-labelledby="tab-receive" hidden><div class="receive-intro"><span class="receive-icon"><svg><use href="#i-download"/></svg></span><h3>À vous de recevoir.</h3><p>Les fichiers envoyés vers cet appareil apparaissent ici. Vous choisissez de les accepter.</p></div><div id="inboxList"></div><button class="button secondary full-width" data-action="pair"><svg><use href="#i-link"/></svg>Afficher mon code</button></div>
-              <div class="privacy-note"><svg><use href="#i-shield"/></svg><p>Un partage local.<br><strong>Sans compte. Sans cloud.</strong></p></div>
+
+    <div class="content">
+      <header class="toolbar">
+        <h1 class="toolbar-title" id="toolbarTitle">AirDrop</h1>
+        <div class="toolbar-actions">
+          <span class="net-pill" id="netPill" hidden><svg aria-hidden="true"><use href="#i-globe"/></svg><span>Accès à distance</span></span>
+          <button type="button" class="tool-button" data-action="pair" aria-label="Ajouter un appareil" title="Ajouter un appareil">
+            <svg aria-hidden="true"><use href="#i-plus"/></svg>
+          </button>
+          <button type="button" class="tool-button" data-action="help" aria-label="Aide" title="Aide">
+            <svg aria-hidden="true"><use href="#i-help"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <!-- AirDrop -->
+        <section class="view view-airdrop" id="view-airdrop" aria-labelledby="toolbarTitle">
+          <h2 class="large-title">AirDrop</h2>
+          <div class="peers" id="peers" role="list" aria-label="Appareils disponibles"></div>
+          <div class="beacon" id="beacon" aria-hidden="true">
+            <span class="ripple"></span><span class="ripple"></span><span class="ripple"></span>
+            <span class="beacon-icon"><svg><use href="#i-airdrop"/></svg></span>
+          </div>
+          <p class="airdrop-lead" id="airdropLead">WinDrop vous permet de partager instantanément avec vos appareils, qu’ils soient à côté de vous ou sur un autre réseau.</p>
+          <label class="discover-by">
+            <span>Me laisser découvrir par :</span>
+            <select id="visibilitySelect" aria-label="Me laisser découvrir par">
+              <option value="off">Personne</option>
+              <option value="contacts">Mes appareils uniquement</option>
+              <option value="everyone">Tout le monde pendant 10 minutes</option>
+            </select>
+            <svg class="select-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </label>
+          <p class="discover-note" id="discoverNote"></p>
+          <button type="button" class="link-button" id="pickFiles">Choisir des fichiers à envoyer…</button>
+          <button type="button" class="link-button" id="pickFolder">Choisir un dossier…</button>
+          <input type="file" id="fileInput" multiple hidden>
+          <input type="file" id="folderInput" webkitdirectory hidden>
+        </section>
+
+        <!-- Transfers -->
+        <section class="view" id="view-transfers" aria-labelledby="transfersTitle" hidden>
+          <h2 class="large-title" id="transfersTitle">Transferts</h2>
+          <div class="segmented" role="group" aria-label="Filtrer les transferts" id="filterControl">
+            <button type="button" data-filter="all" aria-pressed="true">Tous</button>
+            <button type="button" data-filter="received" aria-pressed="false">Reçus</button>
+            <button type="button" data-filter="sent" aria-pressed="false">Envoyés</button>
+          </div>
+          <div class="group" id="transferList"></div>
+        </section>
+
+        <!-- Settings -->
+        <section class="view view-settings" id="view-settings" aria-labelledby="settingsTitle" hidden>
+          <h2 class="large-title" id="settingsTitle">Réglages</h2>
+
+          <div class="group identity">
+            <img src="/app-icon.png" alt="" width="64" height="64">
+            <div>
+              <strong>WinDrop</strong>
+              <p>Partage instantané entre Windows, iPhone, iPad, Mac et Android, depuis le navigateur.</p>
             </div>
           </div>
-          <div class="recent-section"><div class="section-heading"><h2>Dernière activité <span id="recentCount"></span></h2><button class="text-button" data-view="history">Tout voir <span aria-hidden="true">→</span></button></div><div id="recentList"><div class="recent-empty"><span class="soft-icon"><svg><use href="#i-history"/></svg></span><span>Les petits échanges font les grandes connexions.<small>Votre premier transfert apparaîtra ici.</small></span></div></div></div>
+
+          <p class="group-title">Cet appareil</p>
+          <div class="group">
+            <form class="row" id="profileForm">
+              <label for="deviceName">Nom</label>
+              <input id="deviceName" maxlength="40" required autocomplete="off" spellcheck="false">
+            </form>
+            <div class="row">
+              <label for="settingsVisibility">Me laisser découvrir par</label>
+              <select id="settingsVisibility">
+                <option value="off">Personne</option>
+                <option value="contacts">Mes appareils uniquement</option>
+                <option value="everyone">Tout le monde (10 min)</option>
+              </select>
+            </div>
+            <div class="row">
+              <span class="row-label">Code d’association</span>
+              <span class="row-value mono" id="settingsCode">––– –––</span>
+            </div>
+          </div>
+          <p class="group-footer">« Tout le monde » rend cet appareil visible par tous ceux qui ouvrent WinDrop, pendant 10 minutes. Vos appareils déjà associés le voient toujours.</p>
+
+          <div id="hostSettings" hidden>
+            <p class="group-title">Ce PC</p>
+            <div class="group">
+              <div class="row">
+                <label for="internetSwitch">Visible depuis n’importe quel réseau<small id="internetDetail">Partagez avec un iPhone en 4G/5G ou un appareil sur un autre Wi-Fi.</small></label>
+                <input type="checkbox" class="switch" id="internetSwitch" role="switch">
+              </div>
+              <div class="row" id="internetLinkRow" hidden>
+                <span class="row-label">Adresse Internet</span>
+                <span class="row-value selectable" id="internetUrl"></span>
+              </div>
+              <div class="row" id="hotspotRow" hidden>
+                <label for="hotspotSwitch">Réseau Wi-Fi hors ligne<small id="hotspotDetail">Le PC crée son propre Wi-Fi : partagez sans box ni Internet.</small></label>
+                <input type="checkbox" class="switch" id="hotspotSwitch" role="switch">
+              </div>
+              <div class="row">
+                <span class="row-label">Bluetooth<small>iPhone via Partage de connexion, Android en direct.</small></span>
+                <button type="button" class="push-button small" data-action="offline">Configurer…</button>
+              </div>
+              <div class="row" id="startupRow" hidden>
+                <label for="startupSwitch">Ouvrir au démarrage de Windows<small>WinDrop attend en arrière-plan, près de l’horloge.</small></label>
+                <input type="checkbox" class="switch" id="startupSwitch" role="switch">
+              </div>
+            </div>
+            <p class="group-footer" id="internetFooter">L’accès à distance passe par un tunnel chiffré Cloudflare (HTTPS), ouvert seulement quand cette option est activée. Un lien d’invitation secret est nécessaire pour rejoindre.</p>
+          </div>
+
+          <p class="group-title">Mes appareils</p>
+          <div class="group" id="contactsGroup"></div>
+          <p class="group-footer">Les appareils associés se retrouvent automatiquement, même après un redémarrage du PC.</p>
+
+          <p class="group-title">Adresses de ce PC</p>
+          <div class="group" id="addressGroup"></div>
+          <p class="group-footer">Une adresse « Tailscale / VPN » fonctionne depuis n’importe quel réseau pour les appareils connectés au même VPN.</p>
+
+          <p class="group-title">Apparence</p>
+          <div class="group">
+            <div class="row">
+              <span class="row-label">Thème</span>
+              <div class="segmented small" role="group" aria-label="Thème" id="themeControl">
+                <button type="button" data-theme-choice="light" aria-pressed="false">Clair</button>
+                <button type="button" data-theme-choice="dark" aria-pressed="false">Sombre</button>
+                <button type="button" data-theme-choice="system" aria-pressed="true">Auto</button>
+              </div>
+            </div>
+            <div class="row">
+              <label for="reduceMotion">Réduire les animations</label>
+              <input type="checkbox" class="switch" id="reduceMotion" role="switch">
+            </div>
+          </div>
+
+          <p class="group-title">À propos</p>
+          <div class="group">
+            <div class="row"><span class="row-label">Version</span><span class="row-value">3.0</span></div>
+            <div class="row"><span class="row-label">Fichiers</span><span class="row-value">Sans limite de taille, supprimés après réception</span></div>
+          </div>
+          <p class="group-footer">WinDrop fonctionne dans le navigateur : il n’apparaît pas dans le menu AirDrop natif d’iOS ou de macOS. Sur le réseau local, les échanges passent en HTTP par ce PC, sans cloud.</p>
         </section>
-        <section class="view" id="view-history" aria-labelledby="historyTitle" hidden><div class="page-heading"><div><p class="eyebrow">CHAQUE ÉCHANGE A SA PLACE.</p><h1 id="historyTitle">Vos transferts.</h1><p class="page-subtitle">Retrouvez les envois et réceptions de cette session.</p></div><span class="subtle-badge" id="historyCount">0 transfert</span></div><div class="history-filters" role="group" aria-label="Filtrer les transferts"><button class="filter active" data-filter="all" aria-pressed="true">Tous</button><button class="filter" data-filter="sent" aria-pressed="false">Envoyés</button><button class="filter" data-filter="received" aria-pressed="false">Reçus</button></div><div id="historyList" class="history-list"></div></section>
-        <section class="view" id="view-settings" aria-labelledby="settingsTitle" hidden><div class="page-heading"><div><p class="eyebrow">JUSTE COMME VOUS AIMEZ.</p><h1 id="settingsTitle">Les petits réglages.</h1><p class="page-subtitle">Une expérience qui vous ressemble.</p></div></div><div class="settings-layout"><div class="settings-group"><h2>Votre appareil</h2><form id="profileForm" class="settings-card"><label for="deviceName">Nom de l’appareil<small>Le nom visible par vos appareils connectés.</small></label><div class="input-action"><input id="deviceName" maxlength="40" required autocomplete="off" placeholder="Mon ordinateur"><button class="button primary compact" type="submit">Enregistrer</button></div></form><h2>Apparence</h2><div class="settings-card"><div class="setting-row"><label for="themeSelect">Un peu de lumière<small>Choisissez l’ambiance de votre espace.</small></label><select id="themeSelect"><option value="light">Claire</option><option value="dark">Sombre</option><option value="system">Système</option></select></div><div class="setting-row"><label for="reduceMotion">Réduire les animations<small>Des transitions plus discrètes.</small></label><input type="checkbox" class="switch" id="reduceMotion"></div></div><h2>Le partage en toute clarté</h2><div class="settings-card about-card"><span class="about-logo"><svg><use href="#i-airdrop"/></svg></span><div><strong>WinDrop <span class="version">2.0</span></strong><p>Une expérience inspirée d’AirDrop, conçue pour votre réseau local. Ouvrez WinDrop dans le navigateur de chaque appareil pour échanger vos fichiers.</p><p>Le protocole AirDrop d’Apple et LocalSend ne sont pas pris en charge. Les échanges passent par ce PC, en HTTP sur votre réseau de confiance.</p><p>Les fichiers temporaires expirent après une heure et sont supprimés après réception, refus ou annulation. L’historique reste disponible pendant la session du serveur.</p></div></div></div><aside class="settings-tip"><svg><use href="#i-wifi"/></svg><h3>Tout près.<br>Tout simplement.</h3><p>Un même réseau local, deux fenêtres ouvertes et vos appareils se retrouvent.</p><button class="text-button" data-action="help">Comment ça marche <span aria-hidden="true">↗</span></button></aside></div></section>
       </main>
-      <footer class="window-footer"><span><svg><use href="#i-shield"/></svg>Vos fichiers restent sur votre réseau.</span><span>Un peu de simplicité, beaucoup de liberté.</span></footer>
     </div>
+
+    <nav class="tabbar" aria-label="Sections">
+      <button type="button" data-view="airdrop" class="active"><svg aria-hidden="true"><use href="#i-airdrop"/></svg><span>AirDrop</span></button>
+      <button type="button" data-view="transfers"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>Transferts</span><i class="tab-badge" id="tabBadge" hidden></i></button>
+      <button type="button" data-view="settings"><svg aria-hidden="true"><use href="#i-gear"/></svg><span>Réglages</span></button>
+    </nav>
   </div>
-  <dialog id="pairDialog" aria-labelledby="pairTitle"><button class="icon-button dialog-close" data-close="pairDialog" aria-label="Fermer"><svg><use href="#i-close"/></svg></button><div class="dialog-emblem"><svg><use href="#i-airdrop"/></svg></div><p class="eyebrow">FAISONS CONNAISSANCE.</p><h2 id="pairTitle">Un lien entre vos appareils.</h2><p class="dialog-subtitle">Sur l’autre appareil, rejoignez le même Wi-Fi,<br>puis ouvrez cette adresse dans son navigateur.</p><div class="qr-row" id="qrRow" hidden><img id="pairQR" width="120" height="120" alt="QR code pour connecter un appareil à WinDrop"><div><strong>Scannez. Vous êtes connecté.</strong><p>Avec l’appareil photo de votre téléphone, sur le même réseau.</p></div></div><div class="address-field"><input id="shareAddress" readonly aria-label="Adresse à ouvrir sur l’autre appareil"><button class="icon-button" id="copyAddress" aria-label="Copier le lien de connexion"><svg><use href="#i-copy"/></svg></button></div><select id="addressSelect" aria-label="Choisir une autre adresse réseau" hidden></select><p class="field-hint" id="addressHint">Le lien connecte automatiquement vos deux appareils.</p><div class="pair-divider"><span>ou saisissez le code de l’autre appareil</span></div><form id="connectForm"><label class="sr-only" for="pairCode">Code à six chiffres de l’autre appareil</label><div class="code-input-row"><input id="pairCode" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" placeholder="000 000" autocomplete="off" required><button class="button primary" type="submit" id="connectButton">Connecter<svg><use href="#i-arrow"/></svg></button></div><p class="inline-error" id="connectError" role="alert" hidden></p></form><div class="own-code"><span>Le code de cet appareil</span><strong id="ownCode">··· ···</strong></div><p class="pair-footnote">Gardez cette fenêtre ouverte. Partagez ce lien uniquement avec les appareils que vous souhaitez connecter.</p></dialog>
-  <dialog id="helpDialog" aria-labelledby="helpTitle"><button class="icon-button dialog-close" data-close="helpDialog" aria-label="Fermer"><svg><use href="#i-close"/></svg></button><div class="dialog-emblem"><svg><use href="#i-help"/></svg></div><h2 id="helpTitle">Trois gestes. C’est tout.</h2><ol class="help-steps"><li><span>1</span><div><strong>Connectez vos appareils.</strong><p>Même réseau local, puis ouvrez le lien de connexion sur l’autre appareil.</p></div></li><li><span>2</span><div><strong>Choisissez ce qui voyage.</strong><p>Déposez vos fichiers, sélectionnez le destinataire et cliquez sur Envoyer.</p></div></li><li><span>3</span><div><strong>Acceptez, et retrouvez-les.</strong><p>Sur l’autre appareil, ouvrez Recevoir puis Accepter et télécharger.</p></div></li></ol><div class="help-note"><strong>Votre appareil n’apparaît pas ?</strong><p>Gardez les deux fenêtres ouvertes et vérifiez le Wi-Fi. Un VPN, un réseau invité ou le pare-feu peut empêcher la connexion au PC sur le port 8091.</p></div><p class="help-native">WinDrop utilise le navigateur. Il n’apparaît pas dans le menu AirDrop d’iOS ou de macOS.</p><button class="button primary full-width" data-close="helpDialog">C’est compris</button></dialog>
-  <div id="toasts" class="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
-  <div class="offline-banner" id="offlineBanner" role="alert" hidden><span>Connexion au serveur interrompue. Nouvelle tentative en cours…</span><button class="text-button" id="retryConnection">Réessayer</button></div>
+
+  <!-- Files waiting for a recipient -->
+  <div class="tray-bar" id="stagedBar" hidden>
+    <span class="stack-icon"><svg aria-hidden="true"><use href="#i-doc"/></svg></span>
+    <span class="tray-text"><strong id="stagedTitle">1 fichier</strong><small>Choisissez un appareil</small></span>
+    <button type="button" class="tray-close" id="clearStaged" aria-label="Annuler la sélection"><svg aria-hidden="true"><use href="#i-xmark"/></svg></button>
+  </div>
+
+  <div class="drop-overlay" id="dropOverlay" hidden><p>Déposez sur un appareil</p></div>
+
+  <!-- Incoming file (Apple alert) -->
+  <dialog class="alert" id="incomingDialog" aria-labelledby="incomingTitle">
+    <span class="alert-file" id="incomingIcon"><svg aria-hidden="true"><use href="#i-doc"/></svg></span>
+    <h2 id="incomingTitle">AirDrop</h2>
+    <p id="incomingText"></p>
+    <div class="alert-buttons">
+      <button type="button" id="declineIncoming">Refuser</button>
+      <button type="button" class="default" id="acceptIncoming">Accepter</button>
+    </div>
+  </dialog>
+
+  <!-- Add a device -->
+  <dialog class="sheet" id="pairDialog" aria-labelledby="pairTitle">
+    <header class="sheet-header">
+      <h2 id="pairTitle">Ajouter un appareil</h2>
+      <button type="button" class="sheet-done" data-close="pairDialog">OK</button>
+    </header>
+    <div class="segmented" role="tablist" aria-label="Où se trouve l’autre appareil ?">
+      <button type="button" role="tab" data-pair="local" aria-selected="true">Même réseau</button>
+      <button type="button" role="tab" data-pair="internet" aria-selected="false">Autre réseau</button>
+      <button type="button" role="tab" data-pair="offline" aria-selected="false">Hors ligne</button>
+    </div>
+    <div class="offline-panel" id="offlinePanel" hidden>
+      <section class="offline-card">
+        <header><span class="offline-icon wifi"><svg aria-hidden="true"><use href="#i-wifi"/></svg></span><div><strong>Réseau Wi-Fi WinDrop</strong><small>Rapide · sans box ni Internet</small></div></header>
+        <p class="offline-text" id="hotspotText"></p>
+        <button type="button" class="push-button primary" id="hotspotStart" hidden>Créer le réseau Wi-Fi</button>
+        <div class="qr-steps" id="hotspotSteps" hidden>
+          <figure><div class="qr-frame small"><img id="wifiQR" alt="QR code pour rejoindre le réseau Wi-Fi WinDrop"></div><figcaption><b>1.</b> Rejoindre « <span id="hotspotSsid"></span> »<small>Mot de passe : <span class="mono selectable" id="hotspotPassword"></span></small></figcaption></figure>
+          <figure><div class="qr-frame small"><img id="hotspotQR" alt="QR code pour ouvrir WinDrop sur ce réseau"></div><figcaption><b>2.</b> Ouvrir WinDrop<small class="selectable" id="hotspotUrl"></small></figcaption></figure>
+        </div>
+        <button type="button" class="push-button small" id="hotspotStop" hidden>Arrêter le réseau</button>
+      </section>
+      <section class="offline-card">
+        <header><span class="offline-icon bt"><svg aria-hidden="true"><use href="#i-bluetooth"/></svg></span><div><strong>Bluetooth</strong><small>Lent · fonctionne sans aucun Wi-Fi</small></div></header>
+        <p class="offline-subtitle">iPhone / iPad</p>
+        <ol class="offline-steps">
+          <li>Sur l’iPhone : <b>Réglages › Partage de connexion</b>, activez « Autoriser d’autres utilisateurs ». Aucune donnée mobile n’est utilisée pour WinDrop.</li>
+          <li>Sur ce PC : cliquez sur l’iPhone avec le bouton droit puis <b>Se connecter via › Point d’accès</b>.</li>
+          <li>Scannez le QR code qui apparaît ici avec l’iPhone.</li>
+        </ol>
+        <div class="bt-actions" data-host-only><button type="button" class="push-button small" data-bluetooth="pan">Ouvrir les appareils Bluetooth</button></div>
+        <div class="bt-link" id="bluetoothLink" hidden>
+          <div class="qr-frame small"><img id="bluetoothQR" alt="QR code pour ouvrir WinDrop via Bluetooth"></div>
+          <p>Connecté en Bluetooth.<small class="selectable" id="bluetoothUrl"></small></p>
+        </div>
+        <p class="offline-subtitle">Android</p>
+        <p class="offline-text">Android envoie et reçoit des fichiers en Bluetooth directement avec Windows, sans navigateur.</p>
+        <div class="bt-actions" data-host-only>
+          <button type="button" class="push-button small" data-bluetooth="receive">Recevoir par Bluetooth</button>
+          <button type="button" class="push-button small" data-bluetooth="send">Envoyer par Bluetooth</button>
+        </div>
+      </section>
+    </div>
+    <div class="pair-body">
+      <div class="qr-frame" id="qrFrame"><img id="pairQR" width="168" height="168" alt="QR code de connexion"></div>
+      <div class="pair-copy">
+        <strong id="pairHeadline">Scannez avec l’appareil photo</strong>
+        <p id="pairExplain">Sur le même Wi-Fi, ouvrez ce lien sur l’autre appareil. Il sera associé automatiquement.</p>
+        <select id="addressSelect" aria-label="Adresse réseau" hidden></select>
+        <div class="link-field" id="linkField">
+          <input id="shareLink" readonly aria-label="Lien de connexion">
+          <button type="button" class="tool-button" id="copyLink" aria-label="Copier le lien" title="Copier"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+        </div>
+        <button type="button" class="push-button primary" id="enableInternet" hidden>Activer l’accès à distance</button>
+      </div>
+    </div>
+    <div class="pair-code">
+      <form id="connectForm">
+        <label for="pairCode">Ou saisissez le code affiché sur l’autre appareil</label>
+        <div class="code-row">
+          <input id="pairCode" inputmode="numeric" maxlength="7" placeholder="000 000" autocomplete="off" required>
+          <button type="submit" class="push-button primary" id="connectButton">Associer</button>
+        </div>
+        <p class="field-error" id="connectError" role="alert" hidden></p>
+      </form>
+      <p class="own-code">Code de cet appareil : <strong class="mono" id="ownCode">––– –––</strong></p>
+    </div>
+  </dialog>
+
+  <!-- Help -->
+  <dialog class="sheet narrow" id="helpDialog" aria-labelledby="helpTitle">
+    <header class="sheet-header">
+      <h2 id="helpTitle">Comment ça marche</h2>
+      <button type="button" class="sheet-done" data-close="helpDialog">OK</button>
+    </header>
+    <ol class="steps">
+      <li><strong>Ouvrez WinDrop sur l’autre appareil.</strong> Scannez le QR code de « Ajouter un appareil ». Sur un autre réseau (4G, autre Wi-Fi), choisissez « Autre réseau ».</li>
+      <li><strong>Touchez l’appareil, choisissez vos fichiers.</strong> Ou glissez-les directement sur son icône.</li>
+      <li><strong>L’autre appareil accepte.</strong> Le fichier est enregistré dans ses téléchargements.</li>
+    </ol>
+    <p class="help-foot">Sur ce PC, WinDrop reste actif en arrière-plan : son icône se trouve près de l’horloge. Un téléphone doit garder WinDrop ouvert à l’écran pour rester visible.</p>
+  </dialog>
+
+  <div class="banners" id="banners" role="status" aria-live="polite"></div>
 </body>
 </html>

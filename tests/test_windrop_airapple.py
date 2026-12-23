@@ -66,13 +66,13 @@ class TestWinDrop(unittest.TestCase):
 
     def test_health_and_only_public_assets(self):
         self.assertEqual(self.request("/health")[1]["status"], "healthy")
-        for path in ("/", "/app.js", "/app.css", "/icon.svg"):
+        for path in ("/", "/app.js", "/app.css", "/icon.svg", "/manifest.webmanifest"):
             with self.subTest(path=path):
                 status, data, headers = self.request(path)
                 self.assertEqual(status, 200)
                 self.assertTrue(data)
                 self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
-        for path in ("/server.py", "/tests/test_windrop_airapple.py", "/.review/original/index.html", "/../server.py", "/venv/"):
+        for path in ("/server.py", "/tray.py", "/launch.py", "/tests/test_windrop_airapple.py", "/.review/original/index.html", "/../server.py", "/venv/", "/app.ico"):
             with self.subTest(path=path):
                 self.assertEqual(self.request(path)[0], 404)
 
@@ -116,6 +116,20 @@ class TestWinDrop(unittest.TestCase):
         self.assertFalse((Path(self.temp.name) / identifier).exists())
         self.assertEqual(self.request("/api/state", token=sender["token"])[1]["transfers"][0]["status"], "completed")
         self.assertEqual(self.request(f"/api/transfers/{identifier}/download", token=receiver["token"])[0], 410)
+
+    def test_folder_upload_is_flagged_and_has_its_own_limit(self):
+        sender, receiver = self.pair()
+        target = receiver["device"]["id"]
+        with patch.object(server, "MAX_FILE_SIZE", 4):
+            query = urllib.parse.urlencode({"target_id": target, "filename": "Photos.zip", "folder": "1"})
+            status, transfer, _ = self.request(f"/api/transfers?{query}", "POST", token=sender["token"], raw=b"PK-folder-data")
+            self.assertEqual(status, 201)
+            query = urllib.parse.urlencode({"target_id": target, "filename": "Photos", "folder": "1"})
+            self.assertEqual(self.request(f"/api/transfers?{query}", "POST", token=sender["token"], raw=b"x")[0], 400)
+        inbox = self.request("/api/state", token=receiver["token"])[1]["transfers"][0]
+        self.assertTrue(inbox["folder"])
+        self.assertEqual(self.upload(sender, receiver, b"x")[0], 201)
+        self.assertFalse(self.request("/api/state", token=receiver["token"])[1]["transfers"][0]["folder"])
 
     def test_zero_byte_file(self):
         sender, receiver = self.pair()
@@ -181,6 +195,25 @@ class TestWinDrop(unittest.TestCase):
         self.assertEqual(self.state.reserved, 0)
         self.assertEqual(list(Path(self.temp.name).iterdir()), [])
 
+    def test_chunked_upload_has_no_size_limit_and_resumes(self):
+        sender, receiver = self.pair()
+        original = bytes(range(256)) * 40
+        query = urllib.parse.urlencode({"target_id": receiver["device"]["id"], "filename": "gros.bin", "size": len(original)})
+        status, created, _ = self.request(f"/api/transfers?{query}", "POST", token=sender["token"], raw=b"")
+        self.assertEqual((status, created["status"]), (201, "uploading"))
+        identifier = created["id"]
+        self.assertEqual(self.request("/api/state", token=receiver["token"])[1]["transfers"], [])
+        route = f"/api/transfers/{identifier}/chunk?offset="
+        self.assertEqual(self.request(route + "0", "POST", token=sender["token"], raw=original[:6000])[1]["received"], 6000)
+        status, error, _ = self.request(route + "9000", "POST", token=sender["token"], raw=original[9000:])
+        self.assertEqual((status, error["received"]), (409, 6000))
+        self.assertEqual(self.request(route + "4000", "POST", token=receiver["token"], raw=b"x")[0], 409)
+        self.request(route + "4000", "POST", token=sender["token"], raw=original[4000:8000])  # a resent part
+        status, done, _ = self.request(route + "8000", "POST", token=sender["token"], raw=original[8000:])
+        self.assertEqual((status, done["status"]), (200, "pending"))
+        status, data, _ = self.request(f"/api/transfers/{identifier}/download", token=receiver["token"])
+        self.assertEqual((status, data), (200, original))
+
     def test_pairing_validation_and_attempt_limit(self):
         session = self.register()
         self.assertEqual(self.request("/api/connect", "POST", {"code": session["code"]}, session["token"])[0], 400)
@@ -212,6 +245,88 @@ class TestWinDrop(unittest.TestCase):
                 self.request(route, token=session["token"])
                 encoder.assert_called_once_with(f"{address}/#connect={session['code']}")
             self.assertEqual(self.request("/api/qr?address=https://example.com", token=session["token"])[0], 400)
+
+    def test_everyone_visibility_is_discovered_without_pairing_and_expires(self):
+        sender = self.register()
+        visible = self.request("/api/session", "POST", {"name": "iPhone", "kind": "phone", "visibility": "everyone"})[1]
+        devices = self.request("/api/state", token=sender["token"])[1]["devices"]
+        self.assertEqual([(d["name"], d["contact"], d["network"]) for d in devices], [("iPhone", False, "local")])
+        self.assertEqual(self.upload(sender, visible)[0], 201)
+        self.state.sessions[visible["token"]]["everyone_until"] = 0
+        self.assertEqual(self.request("/api/state", token=sender["token"])[1]["devices"], [])
+        self.assertEqual(self.request("/api/state", token=visible["token"])[1]["visibility"], "contacts")
+        self.assertEqual(self.request("/api/visibility", "POST", {"visibility": "nobody"}, visible["token"])[0], 400)
+
+    def test_off_visibility_hides_even_contacts_and_accepted_exchange_pairs(self):
+        sender, receiver = self.pair()
+        self.request("/api/visibility", "POST", {"visibility": "off"}, receiver["token"])
+        self.assertEqual(self.request("/api/state", token=sender["token"])[1]["devices"], [])
+        self.assertEqual(self.upload(sender, receiver)[0], 409)
+        stranger = self.register("Inconnu")
+        phone = self.request("/api/session", "POST", {"name": "Tel", "kind": "phone", "visibility": "everyone"})[1]
+        identifier = self.upload(stranger, phone)[1]["id"]
+        self.request(f"/api/transfers/{identifier}/download", token=phone["token"])
+        self.request(f"/api/transfers/{identifier}/complete", "POST", {}, phone["token"])
+        contacts = self.request("/api/state", token=stranger["token"])[1]["contacts"]
+        self.assertEqual([c["name"] for c in contacts], ["Tel"])
+        self.assertEqual(self.request("/api/forget", "POST", {"device_id": phone["device"]["id"]}, stranger["token"])[0], 200)
+        self.assertEqual(self.request("/api/state", token=stranger["token"])[1]["contacts"], [])
+
+    def test_internet_requests_need_the_invitation_and_cannot_control_the_host(self):
+        internet = {"Cf-Connecting-Ip": "203.0.113.9", "Origin": "https://demo.trycloudflare.com",
+                    "Host": "demo.trycloudflare.com"}
+        body = {"name": "iPhone 5G", "kind": "phone"}
+        self.assertEqual(self.request("/api/session", "POST", body, headers=internet)[0], 403)
+        self.httpd.tunnel.status, self.httpd.tunnel.key = "on", "secret-key"
+        self.httpd.tunnel.url = "https://demo.trycloudflare.com"
+        self.assertEqual(self.request("/api/session", "POST", {**body, "join": "wrong"}, headers=internet)[0], 403)
+        status, remote, _ = self.request("/api/session", "POST", {**body, "join": "secret-key"}, headers=internet)
+        self.assertEqual(status, 201)
+        snapshot = self.request("/api/state", token=remote["token"], headers=internet)[1]
+        self.assertFalse(snapshot["host"])
+        self.assertEqual(snapshot["network"], "internet")
+        self.assertIn("#join=secret-key&connect=", snapshot["internet"]["link"])
+        self.assertEqual(self.request("/api/internet", "POST", {"enabled": False}, remote["token"], headers=internet)[0], 403)
+        self.assertEqual(self.request("/api/startup", "POST", {"enabled": True}, remote["token"], headers=internet)[0], 403)
+        local = self.register()
+        self.assertTrue(self.request("/api/state", token=local["token"])[1]["host"])
+        route = "/api/qr?" + urllib.parse.urlencode({"address": "https://demo.trycloudflare.com"})
+        with patch.object(server, "connection_qr", return_value="qr") as encoder:
+            self.assertEqual(self.request(route, token=local["token"])[0], 200)
+            encoder.assert_called_once_with(f"https://demo.trycloudflare.com/#join=secret-key&connect={local['code']}")
+        self.httpd.tunnel.status = "off"
+
+    def test_offline_controls_are_host_only_and_wifi_qr_needs_the_network(self):
+        local = self.register()
+        snapshot = self.request("/api/state", token=local["token"])[1]
+        self.assertIn("wifi", snapshot["offline"])
+        self.assertIn("bluetooth", snapshot["offline"])
+        self.assertEqual(self.request("/api/qr?wifi=1", token=local["token"])[0], 409)
+        self.assertEqual(self.request("/api/bluetooth", "POST", {"action": "format-c"}, local["token"])[0], 400)
+        self.assertEqual(self.request("/api/hotspot", "POST", {"enabled": "yes"}, local["token"])[0], 400)
+        internet = {"Cf-Connecting-Ip": "203.0.113.9"}
+        for path, body in (("/api/hotspot", {"enabled": True}), ("/api/bluetooth", {"action": "receive"})):
+            self.assertEqual(self.request(path, "POST", body, local["token"], headers=internet)[0], 403)
+        hotspot = self.httpd.hotspot
+        hotspot.status, hotspot.ssid, hotspot.password = "on", "WinDrop-1234", "motdepasse12"
+        with patch.object(server, "connection_qr", return_value="qr") as encoder:
+            self.assertEqual(self.request("/api/qr?wifi=1", token=local["token"])[0], 200)
+            encoder.assert_called_once_with("WIFI:T:WPA;S:WinDrop-1234;P:motdepasse12;;")
+            url = hotspot.info(self.httpd.server_port)["url"]
+            self.assertEqual(self.request("/api/qr?" + urllib.parse.urlencode({"address": url}), token=local["token"])[0], 200)
+        hotspot.status = "off"
+        self.assertEqual(server.wifi_qr_text('a;b', 'p"w'), 'WIFI:T:WPA;S:a\\;b;P:p\\"w;;')
+
+    def test_paired_devices_survive_a_restart(self):
+        data_file = Path(self.temp.name) / "devices.json"
+        first = server.ShareState(Path(self.temp.name) / "files-a", data_file)
+        a = first.register({"name": "PC"})
+        b = first.register({"name": "iPhone", "kind": "phone"})
+        first.connect(first.sessions[a["token"]], b["code"], "127.0.0.1")
+        first.close()
+        second = server.ShareState(Path(self.temp.name) / "files-b", data_file)
+        self.assertIn(b["device"]["id"], second.sessions[a["token"]]["peers"])
+        second.close()
 
     def test_interrupted_upload_does_not_leave_files_or_reserved_space(self):
         sender, receiver = self.pair()

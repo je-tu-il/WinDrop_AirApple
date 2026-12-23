@@ -1,0 +1,11 @@
+{
+  "name": "WinDrop",
+  "short_name": "WinDrop",
+  "description": "Partage instantané entre vos appareils, à proximité ou sur un autre réseau.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
+  "lang": "fr",
+  "icons": [{ "src": "/app-icon.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }]
+}

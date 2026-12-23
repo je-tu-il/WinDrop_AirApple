@@ -1,94 +1,103 @@
-# WinDrop AirApple — version 2
+# WinDrop AirApple — version 3
 
-Application web locale de partage de fichiers, avec une interface inspirée de
-macOS : barre latérale translucide, onglets animés, fenêtres de dialogue,
-anneaux AirDrop, apparences claire et sombre, et réduction des animations.
+Partage de fichiers entre navigateurs, hébergé par un PC Windows qui reste en
+arrière-plan. Interface inspirée de macOS (Finder › AirDrop, Réglages Système)
+et d’iOS sur téléphone.
 
-## Ouvrir l’application
+## Lancer
 
-Double-cliquer sur **Lancer_Projet.bat**. Le serveur démarre puis le navigateur
-s’ouvre sur **http://localhost:8091**. Un second lancement retrouve le serveur
-déjà ouvert. Garder la console ouverte pendant les transferts ; `Ctrl+C` l’arrête.
+- **Lancer_Projet.bat** : démarre `launch.py` avec `pythonw` (sans console).
+  Une icône apparaît dans la zone de notification et la fenêtre s’ouvre avec
+  Edge/Chrome en mode application (`--app`), sinon dans le navigateur par défaut.
+  Un second lancement retrouve l’instance déjà ouverte.
+- Menu de l’icône (clic droit) : Ouvrir, Visible depuis n’importe quel réseau,
+  Ouvrir au démarrage de Windows (clé `HKCU\…\Run`), Quitter.
+- Notification Windows quand un fichier arrive pour ce PC ; un clic l’ouvre.
+- `launch.py --background` (utilisé au démarrage de Windows), `--console`, `--port`.
+- `python server.py [--port 8091] [--host 0.0.0.0] [--internet]` : serveur seul.
 
-Python **3.11 ou ultérieur** suffit. Aucun téléchargement de police, CDN,
-compte ou installation de module n’est nécessaire. La bibliothèque de QR codes
-est incluse dans `vendor/`, avec sa licence MIT.
+Préférences et appareils associés : `%APPDATA%\WinDrop\` (`config.json`,
+`devices.json`, `windrop.log`). `WINDROP_HOME` permet de changer ce dossier.
 
-## Partager un fichier
+## Découverte
 
-1. Connecter les deux appareils au même réseau local.
-2. Cliquer sur **Connecter un appareil**. Scanner le QR code avec le téléphone,
-   ou ouvrir le lien indiqué dans le navigateur de l’autre appareil.
-3. Si WinDrop est déjà ouvert sur les deux appareils, saisir le code de l’autre
-   appareil. Chaque appareil n’affiche que ceux auxquels il a été connecté.
-4. Déposer ou choisir les fichiers, vérifier le destinataire et cliquer sur
-   **Envoyer**.
-5. Sur le destinataire, ouvrir **Recevoir**, puis **Accepter et télécharger**.
-   Le navigateur gère l’enregistrement. Il peut demander une confirmation ou
-   l’emplacement selon ses réglages.
+- Chaque appareil choisit « Me laisser découvrir par » :
+  - **Tout le monde pendant 10 minutes** (par défaut à chaque ouverture) : visible
+    par tous les appareils qui ont ouvert WinDrop sur ce PC ;
+  - **Mes appareils uniquement** : visible seulement par les appareils associés ;
+  - **Personne** : invisible, ne reçoit rien.
+- Association : QR code / lien `#connect=CODE`, code à 6 chiffres, ou premier
+  transfert accepté. Les associations sont conservées sur disque (30 jours
+  d’inactivité maximum).
+- Un appareil disparaît après 45 s sans actualisation. Un navigateur mobile en
+  arrière-plan suspend l’actualisation : garder WinDrop à l’écran sur le téléphone.
 
-**Transferts** permet de suivre les échanges, filtrer les envois/réceptions et
-annuler un envoi en attente. **Réglages** permet de renommer l’appareil et
-personnaliser l’apparence. Les préférences sont conservées dans ce navigateur.
+## Depuis un autre réseau
 
-## Fonctionnement réel et limites
+1. **Tunnel Cloudflare (optionnel)** : le PC lance `cloudflared tunnel --url
+   http://127.0.0.1:PORT` (« quick tunnel », sans compte) et obtient une adresse
+   `https://….trycloudflare.com`. Le lien partagé contient `#join=CLÉ` : sans
+   cette clé (renouvelée à chaque ouverture du tunnel), aucune session ne peut
+   être créée depuis Internet. Les requêtes Internet sont reconnues aux en-têtes
+   Cloudflare et ne peuvent pas modifier les réglages du PC (tunnel, démarrage).
+   Le trafic est chiffré (HTTPS) jusqu’à Cloudflare, qui le relaie vers le PC.
+2. **Tailscale / VPN** : les adresses `100.64.0.0/10` sont proposées comme
+   « Tailscale / VPN (tous réseaux) » ; aucun tunnel public n’est alors nécessaire.
 
-- Les appareils sont de vraies sessions de navigateur, sans appareils de démonstration.
-- Les octets des fichiers sont transmis au PC hôte, puis au destinataire après
-  acceptation. La progression d’envoi mesure le téléversement au PC ; l’état
-  « Reçu » attend la réception complète dans le navigateur destinataire.
-- Aucun protocole AirDrop natif Apple, BLE, mDNS ou LocalSend n’est implémenté.
-  WinDrop n’apparaît donc pas dans le menu AirDrop d’iOS/macOS. Le style visuel
-  AirDrop ne constitue pas une compatibilité avec ce protocole.
-- Connexion HTTP sur un réseau de confiance : pas de chiffrement TLS ni de
-  chiffrement de bout en bout. Aucun fichier ne passe par un service cloud.
-- Maximum **100 Mo par fichier**, **20 fichiers par sélection**, **500 Mo** de
-  stockage temporaire partagé. Le téléchargement utilise un Blob en mémoire.
-- Les fichiers temporaires sont supprimés après réception, refus, annulation,
-  expiration (une heure, nettoyage toutes les 30 secondes) ou arrêt normal.
-  Un arrêt forcé du processus peut laisser son dossier `windrop-*` dans le
-  répertoire temporaire du système.
-- L’historique et les connexions vivent en mémoire, pendant la session serveur
-  (rétention maximale de huit heures par transfert). Recharger un onglet
-  conserve sa session ; fermer cet onglet ou redémarrer le serveur nécessite
-  une nouvelle connexion. Les préférences d’apparence restent conservées.
-- Un appareil cesse d’être disponible après 45 secondes sans actualisation.
-  Les navigateurs mobiles en arrière-plan peuvent suspendre cette actualisation.
-- Le pare-feu du PC, un VPN ou l’isolation d’un réseau invité peuvent empêcher
-  l’accès au port **8091**. L’application ne modifie pas les réglages du pare-feu.
-- En cas de plusieurs adresses réseau, choisir celle du réseau commun dans
-  la fenêtre de connexion. La liste dépend des interfaces publiées par le système.
+`cloudflared` est cherché dans le `PATH` ou à côté de `server.py`.
 
-## Architecture
+## Hors ligne
 
-- `index.html` : structure, dialogues accessibles et icônes SVG locales.
-- `app.css` : interface adaptative, thèmes, animations et réduction des mouvements.
-- `app.js` : sélection/glisser-déposer, connexion, progression, réception et historique.
-- `server.py` : serveur HTTP multithread, sessions avec jeton, connexion par code,
-  transferts binaires, contrôle des destinataires, quotas et expiration.
-- `launch.py` : démarrage et ouverture du navigateur une fois le serveur disponible.
+- **Réseau Wi-Fi WinDrop** (`offline.WifiHotspot`) : point d’accès Wi-Fi Direct « legacy »
+  via WinRT (`requirements-offline.txt`). Nom et mot de passe fixes, enregistrés dans
+  `config.json`, pour que les téléphones s’y reconnectent. Le PC prend l’adresse
+  `192.168.137.1`. Deux QR codes : rejoindre le Wi-Fi (`WIFI:T:WPA;…`), puis ouvrir WinDrop.
+  Le PC peut rester connecté à son Wi-Fi habituel en même temps si la carte le permet.
+- **Bluetooth, iPhone** : iOS n’accepte pas de fichiers en Bluetooth, mais son
+  Partage de connexion Bluetooth crée un réseau IP (172.20.10.x) sans Wi-Fi.
+  WinDrop détecte la carte « Bluetooth Device (Personal Area Network) » et affiche le
+  QR code correspondant. Débit faible (quelques centaines de Ko/s au mieux).
+- **Bluetooth, Android** : boutons qui ouvrent l’outil de transfert Bluetooth de
+  Windows (`fsquirt.exe -send / -receive`).
+- Les adresses réseau sont lues avec `GetAdaptersAddresses` (ctypes) : les cartes
+  virtuelles (WSL, Hyper-V) sont masquées.
+
+## Transferts
+
+- Les octets passent par le PC : l’expéditeur téléverse, le destinataire accepte
+  puis télécharge. L’état « Envoyé » attend la réception complète.
+- Aucune limite de taille ni de nombre de fichiers : seul l’espace disque libre du PC compte. Au-delà de 32 Mo, un fichier part en morceaux (Cloudflare refuse les requêtes de plus de 100 Mo) et un morceau perdu est simplement renvoyé. Les dossiers voyagent en ZIP64 au-delà de 4 Go.
+- Fichiers temporaires supprimés après réception, refus, annulation, expiration
+  (1 h) ou arrêt normal. Historique conservé en mémoire pendant la session.
+
+## Limites
+
+- Pas de protocole AirDrop natif, BLE, mDNS ou LocalSend : WinDrop n’apparaît pas
+  dans le menu AirDrop d’iOS/macOS. Le style visuel n’implique aucune compatibilité.
+- Sur le réseau local, connexion HTTP sans chiffrement : à utiliser sur un réseau
+  de confiance. Le pare-feu Windows doit autoriser Python sur le port 8091.
+- L’adresse du tunnel change à chaque ouverture : rescanner le QR code.
+
+## Fichiers
+
+- `index.html`, `app.css`, `app.js` : interface (sans police ni script externe).
+- `server.py` : serveur HTTP multithread, sessions, visibilité, associations
+  persistantes, transferts, tunnel Cloudflare.
+- `launch.py` : instance unique, fenêtre application, démarrage avec Windows.
+- `offline.py` : cartes réseau, réseau Wi-Fi Direct, outils Bluetooth.
+- `tray.py` : icône de zone de notification et notifications (ctypes, sans dépendance).
+- `icon.svg`, `app-icon.png`, `app.ico`, `manifest.webmanifest` : icônes et PWA.
 - `vendor/qrcodegen.py` : générateur QR Nayuki 1.8.0, licence MIT.
 
-Les fichiers statiques sont explicitement autorisés ; les sources, sauvegardes
-et l’environnement Python ne sont pas servis. Les actions refusent les origines
-web étrangères. Les noms de fichiers/appareils sont insérés comme texte dans
-l’interface, et les fichiers sont stockés sous des identifiants aléatoires.
-
 ## Vérifications
-
-Lancer **run_tests.bat**, ou :
 
 ```powershell
 python -m unittest discover -s tests -v
 node --check app.js
 ```
 
-Les tests HTTP vérifient notamment le transfert binaire intégral, l’acceptation,
-les permissions, les refus/annulations, l’expiration, les quotas, les appareils
-hors ligne, les entrées invalides et le QR de connexion. Les tests de navigateur
-et leurs résultats sont décrits dans `VERIFICATION.md`.
-
-Pour utiliser un autre port : `python server.py --port 8092`.
-Pour limiter l’écoute au PC : `python server.py --host 127.0.0.1`.
-
-Les fichiers d’origine sont conservés localement dans `.review/original/`.
+Les tests couvrent le transfert binaire intégral, les permissions, la découverte
+« Tout le monde » et son expiration, la visibilité « Personne », l’association
+après un échange accepté, l’oubli d’un appareil, la clé d’invitation Internet,
+l’interdiction des réglages depuis Internet, le QR du tunnel et la persistance
+des associations après redémarrage.
